@@ -37,6 +37,9 @@
 ```
 .
 ├─ index.html               # 页面骨架（唯一 HTML）
+├─ .nojekyll                # 关闭 Jekyll 预处理（GitHub Pages 需要）
+├─ .github/workflows/
+│  └─ static.yml            # GitHub Actions 部署工作流
 ├─ assets/
 │  ├─ css/style.css         # 全部样式，含设计变量与响应式断点
 │  └─ js/
@@ -44,7 +47,10 @@
 │     └─ app.js             # hash 路由、渲染、清单存储、地图、插画生成
 ├─ docs/
 │  ├─ 项目方案.md            # 立项方案（用户、痛点、信息架构、视觉方向）
-│  ├─ 迭代记录.md            # AI 协作与迭代过程
+│  ├─ 迭代记录.md            # AI 协作与迭代过程（含线上验收实测）
+│  ├─ 待核实事实表.md         # 12 去处 + 6 路线的待核事实与把握度
+│  ├─ 保守替换文案.md         # 拿不准的事实改写为不依赖它的写法
+│  ├─ 部署清单.md            # 上传清单、Pages 设置、子路径实测
 │  └─ screenshots/          # 成果截图（移动端 + 桌面端）
 └─ README.md
 ```
@@ -67,34 +73,53 @@ python3 -m http.server 8000
 
 > 说明：本项目没有使用 `fetch` 读取外部数据（数据直接写在 `data.js` 里），所以直接双击打开也能完整运行。
 
-## 五、部署到 GitHub Pages
+## 五、部署到 GitHub Pages（GitHub Actions）
 
-### 路线 A：网页上传（不用装 Git）
+- **线上地址**：https://3088235112-ops.github.io/hangzhou-weekend/
+- **仓库**：https://github.com/3088235112-ops/hangzhou-weekend
 
-1. 在 GitHub 新建仓库，例如 `hangzhou-weekend`，可见性选 Public
-2. 在仓库页点 **Add file → Upload files**，把本目录**所有文件**（含 `assets/`、`docs/`、`index.html`）拖进去，Commit
-3. 进入 **Settings → Pages**，Source 选 `Deploy from a branch`，Branch 选 `main` + `/ (root)`，Save
-4. 等待 1–2 分钟，访问 `https://<你的用户名>.github.io/hangzhou-weekend/`
+本仓库**不使用**「Deploy from a branch」，而是 GitHub 官方的 **Static HTML** 工作流：每次 push 到 `main` 自动构建并发布。
 
-### 路线 B：命令行推送
+### 5.1 仓库里已有的工作流
 
-```bash
-git init
-git add .
-git commit -m "feat: 杭城周末首版"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/hangzhou-weekend.git
-git push -u origin main
-# 之后同样到 Settings → Pages 开启
-```
+`.github/workflows/static.yml`
 
-### 上线验收清单
+| 配置项 | 值 |
+| --- | --- |
+| 名称 | `Deploy static content to Pages` |
+| 触发 | push 到 `main`；也支持 Actions 页手动 `workflow_dispatch` |
+| 权限 | `contents: read`、`pages: write`、`id-token: write` |
+| 并发 | group `pages`，`cancel-in-progress: false`（不打断在生产中的部署） |
+| 步骤 | `actions/checkout@v4` → `actions/configure-pages@v5` → `actions/upload-pages-artifact@v3`（`path: '.'`）→ `actions/deploy-pages@v5` |
 
-- [ ] 仓库能看到最新代码
-- [ ] Actions / Pages 显示部署成功
-- [ ] 公开网址能打开首页，且样式、插画正常
-- [ ] 搜索、筛选、加入清单、地图联动可正常操作
-- [ ] 手机浏览器打开，导航可展开、无横向滚动条
+### 5.2 从零复现（三步）
+
+1. 建一个 **public** 仓库，上传源码：`index.html`、`assets/`、`docs/`、`.nojekyll`、`README.md`；
+2. 仓库页 **Settings → Pages → Build and deployment → Source 选 `GitHub Actions`**（**不是** `Deploy from a branch`）；
+3. **Actions → Deploy static content to Pages → Run workflow**（或直接往 `main` push 一次），等 `deploy` 变绿，站点即上线。首次可能要在一分钟内等证书生效。
+
+上传产物是**整个仓库根目录**（`path: '.'`），因此 `index.html` 必须在根目录——若被放进子文件夹，线上会只剩空页面。这也是本项目额外放一个 `.nojekyll` 的原因：关掉 Jekyll 预处理，避免特殊字符文件名被跳过。
+
+### 5.3 为什么不选「Deploy from a branch」
+
+| 方式 | 触发 | 部署日志 | 适用 |
+| --- | --- | --- | --- |
+| **GitHub Actions**（本项目实际使用） | push 自动 | Actions 页可见 `build` / `deploy` 每步，有环境与 URL 输出 | 想留部署记录，答辩时可直接演示流水线 |
+| Deploy from a branch | push 自动（内部仍跑 `pages-build-deployment`） | 只有构建，无自定义步骤 | 最省事，零配置 |
+
+两种方式都能跑通；本项目的实际状态是 **Source = GitHub Actions**，故文档按实际写。
+
+### 5.4 上线验收（2026-12-07 实测，非推断）
+
+- [x] `deploy` 作业成功（Actions 页确认）
+- [x] `index.html`、`style.css`、`data.js`、`app.js`、截图资源全部 HTTP **200**；无 4xx / 5xx
+- [x] 7 个路由逐页渲染正确：首页 / 去处库 / 去处详情 / 路线列表 / 路线详情 / 地图 / 我的周末
+- [x] 390px 与 1280px 双端走查：无横向溢出、无文字裁切
+- [x] 详情页「加入周六」→ **刷新后清单仍在**（localStorage 持久化成立）
+- [x] 直接刷新 `#/spot/lingyin` **不 404**，仍正确渲染灵隐详情
+- [x] 控制台无 JS 报错
+
+完整证据（状态码表、逐路由结果、交互断言）见 `docs/迭代记录.md`「第 6 轮｜线上验收」。
 
 ## 六、制作说明（人机分工）
 

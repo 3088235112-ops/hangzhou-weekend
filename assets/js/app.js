@@ -491,6 +491,15 @@
 
     const costs = s.cost || [];
     const total = costs.reduce((sum, c) => sum + c.amount, 0);
+    /* 人均口径统一：以 s.budget 为准（卡片、详情、清单三处同一个数）。
+       明细表里可能含可选消费（合计更高），也可能只列了主要花费（合计更低），
+       所以按差额方向给一句说明，页面上始终只有一个"人均"数字。 */
+    const budgetWording =
+      total === s.budget
+        ? '按上面这样走，人均大约'
+        : total > s.budget
+        ? `上表含可选消费，合计 ¥${total}；人均预算按必需花费计`
+        : `上表为主要花费，合计 ¥${total}；人均预算另含少量零花`;
     const relatedRoutes = ROUTES.filter((r) => r.steps.some((st) => st.spot === s.id));
 
     return `<div class="view">
@@ -504,7 +513,7 @@
 
           <div class="meta-strip">
             <div><span>建议时长</span><b>${hours(s.duration)}</b></div>
-            <div><span>人均预算</span><b>${money(total || s.budget)}</b></div>
+            <div><span>人均预算</span><b>${money(s.budget)}</b></div>
             <div><span>最佳时段</span><b style="font-size:13.5px">${esc(s.best)}</b></div>
             <div><span>人流</span><b>${esc(s.crowd)}<small style="font-size:11px;color:#8b8578"> ${s.rain ? '· 雨天可' : '· 雨天不宜'}</small></b></div>
           </div>
@@ -539,7 +548,7 @@
                     .join('')}
                 </tbody>
               </table>
-              <div class="cost-total"><span>按上面这样走，人均大约</span><b>${money(total)}</b></div>
+              <div class="cost-total"><span>${budgetWording}</span><b>${money(s.budget)}</b></div>
             </div>
 
             <div class="prose-block">
