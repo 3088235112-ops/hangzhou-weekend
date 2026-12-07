@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>杭城周末 · 杭州城市周末微旅行指南</title>
+  <meta name="description" content="给杭州大学生和年轻上班族的一条「今天就能走」的周末路线：半天还是一天、花多少钱、会不会人挤人，30 秒内定下来。" />
+  <meta name="theme-color" content="#FAF6EF" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C0503C'/%3E%3Cpath d='M8 21c4-6 8-6 12 0M11 13l5-5 5 5' stroke='%23FAF6EF' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主要内容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="杭城周末 首页">
+        <span class="seal" aria-hidden="true">杭</span>
+        <span class="brand-text">
+          <strong>杭城周末</strong>
+          <em>杭州城市周末微旅行指南</em>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="打开导航">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a href="#/" data-nav="home">首页</a>
+        <a href="#/spots" data-nav="spots">去处</a>
+        <a href="#/routes" data-nav="routes">路线</a>
+        <a href="#/map" data-nav="map">地图</a>
+        <a href="#/plan" data-nav="plan" class="nav-plan">
+          我的周末<span class="plan-badge" id="planBadge" hidden>0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">杭城周末</p>
+          <p class="footer-desc">一个给杭州大学生和年轻上班族的周末微旅行指南。不追热点、不卖门票，只回答一个问题：<em>今天这半天，去哪。</em></p>
+        </div>
+        <div>
+          <p class="footer-title">数据说明</p>
+          <p class="footer-note">门票、开放时间、交通为编写时整理，可能有变动；出行前请以官方公告为准。人流为经验性主观描述，不代表实时数据。</p>
+        </div>
+        <div>
+          <p class="footer-title">关于本项目</p>
+          <p class="footer-note">《人工智能基础与应用》课程大作业。纯前端实现，数据内置；内容整理与人机分工说明见仓库 README。</p>
+        </div>
+      </div>
+      <p class="footer-meta">© 2026 杭城周末 · 课程作业作品，非商业用途</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
